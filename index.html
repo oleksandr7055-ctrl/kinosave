@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1B1C20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KinoSave">
+<title>KinoSave — Трекер фільмів та серіалів</title>
+<style>
+  :root {
+    --bg: #1B1C20;
+    --surface: #25262B;
+    --surface-elevated: #2D2F36;
+    --border: #33353D;
+    --accent: #C84B31;
+    --accent-hover: #D9573C;
+    --accent-soft: rgba(200, 75, 49, 0.16);
+    --text: #F3F4F6;
+    --text-dim: #D1D5DB;
+    --muted: #8E929B;
+    --success: #34D399;
+    --danger: #EF4444;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    outline: none;
+    background: none;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  /* Main Shell */
+  .app-shell {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 14px 16px 115px;
+    min-height: 100vh;
+  }
+
+  /* Sticky Top Header */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: rgba(27, 28, 32, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 4px 0 12px;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+  }
+
+  .page-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .page-count {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .icon-btn svg {
+    width: 19px;
+    height: 19px;
+    pointer-events: none;
+  }
+
+  /* Selection Mode Top Pill Bar */
+  .selection-top-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 10px 18px;
+    min-height: 44px;
+  }
+
+  .selection-top-bar.active {
+    display: flex;
+    animation: fadeSlide 0.15s ease-out;
+  }
+
+  .selection-count-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .selection-cancel-btn {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 4px 6px;
+  }
+
+  /* Expandable Search Bar */
+  .search-drawer {
+    display: none;
+    margin-top: 12px;
+  }
+
+  .search-drawer.open {
+    display: block;
+    animation: fadeSlide 0.15s ease-out;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input-wrap svg.lead-icon {
+    position: absolute;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 38px 11px 38px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .search-field:focus {
+    border-color: var(--accent);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    border-radius: 50%;
+  }
+
+  /* Sort Menu */
+  .sort-wrap {
+    position: relative;
+  }
+
+  .sort-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 46px;
+    width: 215px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    z-index: 40;
+  }
+
+  .sort-menu.open {
+    display: block;
+    animation: fadeSlide 0.14s ease-out;
+  }
+
+  .sort-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    display: block;
+  }
+
+  .sort-item + .sort-item {
+    margin-top: 2px;
+  }
+
+  .sort-item.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* Filter Pills */
+  .pills-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .pill-btn {
+    padding: 10px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Active Folder Filter Banner */
+  .folder-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .folder-banner.visible {
+    display: flex;
+  }
+
+  .folder-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .folder-banner-left svg {
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .folder-banner-link {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    padding: 4px 6px;
+  }
+
+  /* Movies Grid */
+  .movies-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 14px;
+    margin-top: 4px;
+  }
+
+  .movie-card {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    min-width: 0;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    transition: transform 0.14s ease;
+  }
+
+  .movie-card.pressing {
+    transform: scale(0.96);
+  }
+
+  .poster-box {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    position: relative;
+    pointer-events: none;
+  }
+
+  .poster-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .poster-fallback {
+    width: 100%;
+    height: 100%;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(155deg, #2D2F38 0%, #1B1C20 100%);
+  }
+
+  .poster-fallback-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dim);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  /* Selection Circle on Poster Top-Left */
+  .select-circle {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(27, 28, 32, 0.72);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .movies-grid.selecting .select-circle {
+    display: flex;
+  }
+
+  .movie-card.selected .select-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .movie-card.selected .poster-box {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .select-circle svg {
+    display: none;
+    width: 14px;
+    height: 14px;
+    color: #FFFFFF;
+  }
+
+  .movie-card.selected .select-circle svg {
+    display: block;
+  }
+
+  .movie-title {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  .movie-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .movie-meta .star {
+    color: var(--text-dim);
+  }
+
+  /* Floating Selection Action Bar */
+  .selection-action-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 84px;
+    z-index: 35;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  .selection-action-bar.visible {
+    display: block;
+    animation: slideUp 0.16s ease-out;
+  }
+
+  .selection-action-inner {
+    max-width: 568px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    pointer-events: auto;
+  }
+
+  .sel-btn-folder {
+    height: 48px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+  }
+
+  .sel-btn-delete {
+    height: 48px;
+    border-radius: var(--radius-pill);
+    background: rgba(27, 28, 32, 0.96);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Empty State */
+  .empty-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 64px 20px;
+  }
+
+  .empty-box.visible {
+    display: flex;
+  }
+
+  .empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .empty-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .empty-desc {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 280px;
+    margin-bottom: 22px;
+  }
+
+  .primary-pill-btn {
+    padding: 12px 24px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Views */
+  .view-section {
+    display: none;
+  }
+
+  .view-section.active {
+    display: block;
+    animation: fadeSlide 0.16s ease-out;
+  }
+
+  /* Full-Screen Movie Detail Screen */
+  .detail-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    bottom: 68px;
+    z-index: 28;
+    background: var(--bg);
+    overflow-y: auto;
+  }
+
+  .detail-screen.open {
+    display: block;
+    animation: fadeSlide 0.16s ease-out;
+  }
+
+  .detail-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 14px 18px 34px;
+  }
+
+  .detail-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .detail-nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+
+  .detail-more-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 46px;
+    width: 235px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    z-index: 40;
+  }
+
+  .detail-more-menu.open {
+    display: block;
+    animation: fadeSlide 0.14s ease-out;
+  }
+
+  .detail-menu-item {
+    width: 100%;
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .detail-menu-item:hover {
+    background: var(--surface-elevated);
+  }
+
+  .detail-menu-item.danger {
+    color: var(--danger);
+  }
+
+  .detail-poster-wrap {
+    width: 78%;
+    max-width: 290px;
+    aspect-ratio: 2 / 3;
+    margin: 0 auto 18px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .detail-poster-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .detail-poster-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 32%;
+    background: linear-gradient(to bottom, rgba(27, 28, 32, 0) 0%, rgba(27, 28, 32, 0.86) 75%, #1B1C20 100%);
+    pointer-events: none;
+  }
+
+  .detail-movie-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.25;
+  }
+
+  .detail-year-rating {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .detail-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .detail-chip {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  .detail-specs {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .spec-line strong {
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .spec-line span {
+    color: var(--text-dim);
+  }
+
+  .plot-text {
+    color: var(--text-dim);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .plot-text.expanded {
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+
+  .plot-toggle-btn {
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-block;
+    padding: 2px 0;
+  }
+
+  .detail-folder-cta {
+    width: 100%;
+    height: 52px;
+    margin-top: 22px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(200, 75, 49, 0.35);
+  }
+
+  /* Folders View */
+  .folder-create-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .text-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .text-input:focus {
+    border-color: var(--accent);
+  }
+
+  .folders-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .folder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .folder-card-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .folder-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .folder-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .folder-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .folder-del-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+
+  /* Random Picker View */
+  .picker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  .picker-kicker {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .picker-heading {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 6px 0 14px;
+  }
+
+  .picker-filter-wrap {
+    max-width: 260px;
+    margin: 0 auto 18px;
+  }
+
+  .picker-stage {
+    max-width: 205px;
+    margin: 0 auto 22px;
+  }
+
+  /* Profile View */
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badge-online {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--success);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .secondary-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .danger-text-btn {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+  }
+
+  .tmdb-status-text {
+    font-size: 12px;
+    margin-top: 4px;
+    color: var(--muted);
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 32;
+    pointer-events: none;
+  }
+
+  .bottom-nav {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #24252A;
+    border-top: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 8px 6px 12px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    position: relative;
+    pointer-events: auto;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+  }
+
+  .nav-item svg {
+    width: 21px;
+    height: 21px;
+    pointer-events: none;
+  }
+
+  .nav-item span {
+    pointer-events: none;
+  }
+
+  .fab-slot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 36px;
+  }
+
+  .fab-add {
+    position: absolute;
+    top: -30px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: 4px solid var(--bg);
+    box-shadow: 0 6px 20px rgba(200, 75, 49, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fab-add svg {
+    width: 26px;
+    height: 26px;
+    pointer-events: none;
+  }
+
+  /* Bottom Sheets / Modals */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.78);
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.15s ease-out;
+  }
+
+  .sheet-box {
+    width: 100%;
+    max-width: 600px;
+    max-height: 92vh;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 26px 26px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .close-circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet-body {
+    padding: 18px 20px 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .auto-search-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+  }
+
+  .auto-results {
+    display: none;
+    margin-top: 10px;
+    max-height: 230px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .auto-results.open {
+    display: block;
+  }
+
+  .auto-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .auto-item:hover {
+    background: var(--surface);
+  }
+
+  .auto-thumb {
+    width: 38px;
+    height: 56px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--surface);
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .auto-info {
+    min-width: 0;
+    flex: 1;
+    pointer-events: none;
+  }
+
+  .auto-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .auto-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .upload-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .preview-thumb {
+    width: 58px;
+    height: 86px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .preview-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .upload-controls {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .upload-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .small-url-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  textarea.text-input {
+    resize: vertical;
+    min-height: 76px;
+  }
+
+  .sheet-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* Folder Picker Sheet */
+  .folder-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .folder-pick-item {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .folder-pick-item.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Confirm Dialog */
+  .confirm-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .confirm-backdrop.open {
+    display: flex;
+  }
+
+  .confirm-box {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @media (min-width: 520px) {
+    .movies-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .folders-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .modal-backdrop {
+      align-items: center;
+      padding: 16px;
+    }
+    .sheet-box {
+      border-radius: 24px;
+      border: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <!-- Normal Header Row -->
+    <div class="header-row" id="normalHeaderRow">
+      <div class="page-title-wrap">
+        <h1 class="page-title" id="headerTitle">КОЛЕКЦІЯ</h1>
+        <span class="page-count" id="headerCount">(0)</span>
+      </div>
+
+      <div class="header-actions" id="headerControls">
+        <button type="button" class="icon-btn" data-action="toggle-select-mode" aria-label="Вибрати кілька" title="Вибрати кілька">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </button>
+
+        <div class="sort-wrap">
+          <button type="button" class="icon-btn" data-action="toggle-sort-menu" aria-label="Сортування" title="Сортування">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>
+            </svg>
+          </button>
+          <div class="sort-menu" id="sortMenu">
+            <button type="button" class="sort-item active" data-action="set-sort" data-sort="newest">Спочатку новіші</button>
+            <button type="button" class="sort-item" data-action="set-sort" data-sort="year">За роком виходу</button>
+            <button type="button" class="sort-item" data-action="set-sort" data-sort="rating">За рейтингом</button>
+            <button type="button" class="sort-item" data-action="set-sort" data-sort="title">За назвою (А–Я)</button>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn" id="searchToggleBtn" data-action="toggle-search" aria-label="Пошук" title="Пошук">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Selection Mode Top Pill Bar -->
+    <div class="selection-top-bar" id="selectionTopBar">
+      <span class="selection-count-text" id="selectionCountText">Вибрано: 1</span>
+      <button type="button" class="selection-cancel-btn" data-action="cancel-selection">Скасувати</button>
+    </div>
+
+    <!-- Expandable Search Drawer -->
+    <div class="search-drawer" id="searchDrawer">
+      <div class="search-input-wrap">
+        <svg class="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="text" id="collectionSearchInput" class="search-field" placeholder="Пошук у колекції за назвою, роком чи сюжетом...">
+        <button type="button" class="search-clear-btn" data-action="close-search" aria-label="Закрити пошук">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="pills-row" id="statusPills">
+      <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">Усі</button>
+      <button type="button" class="pill-btn" data-action="set-filter" data-filter="screens">Скріни</button>
+      <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">Переглянуто</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: COLLECTION -->
+  <section class="view-section active" id="viewCollection">
+    <div class="folder-banner" id="folderBanner">
+      <div class="folder-banner-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Папка: <strong id="folderBannerName"></strong></span>
+      </div>
+      <button type="button" class="folder-banner-link" data-action="clear-folder-filter">Скинути</button>
+    </div>
+
+    <div class="movies-grid" id="moviesGrid"></div>
+
+    <div class="empty-box visible" id="emptyBox">
+      <div class="empty-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 12h20"/>
+        </svg>
+      </div>
+      <div class="empty-title">Колекція поки порожня</div>
+      <div class="empty-desc">Натисніть «+» внизу, щоб знайти фільм за назвою або додати скріншот з телефону.</div>
+      <button type="button" class="primary-pill-btn" data-action="open-add-modal">+ Додати фільм</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: FOLDERS -->
+  <section class="view-section" id="viewFolders">
+    <form class="folder-create-form" id="createFolderForm">
+      <input type="text" class="text-input" id="newFolderInput" placeholder="Нова папка (напр. Трилери, На вечір)...">
+      <button type="submit" class="primary-pill-btn" style="border-radius: 12px; padding: 0 18px; flex-shrink: 0;">Створити</button>
+    </form>
+    <div class="folders-grid" id="foldersGrid"></div>
+  </section>
+
+  <!-- VIEW 3: RANDOM PICKER -->
+  <section class="view-section" id="viewPicker">
+    <div class="picker-card">
+      <div class="picker-kicker">Випадковий вибір</div>
+      <h2 class="picker-heading">Що подивитися сьогодні?</h2>
+      <div class="picker-filter-wrap">
+        <select id="pickerSourceSelect" class="text-input" style="padding: 10px 12px; font-size: 13px;">
+          <option value="screens">Зі списку «Скріни»</option>
+          <option value="all">З усієї колекції</option>
+        </select>
+      </div>
+      <div class="picker-stage" id="pickerStage"></div>
+      <button type="button" class="primary-pill-btn" data-action="spin-picker">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+        </svg>
+        <span>Обрати інший</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- VIEW 4: PROFILE -->
+  <section class="view-section" id="viewProfile">
+    <div class="panel-card">
+      <div class="panel-title">Статистика KinoSave</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl">Усього</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color: var(--accent);" id="statScreens">0</div>
+          <div class="stat-lbl">Скріни</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color: var(--success);" id="statWatched">0</div>
+          <div class="stat-lbl">Переглянуто</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>Підключення пошуку TMDB (API Key)</span>
+        <span class="badge-online" id="tmdbBadge">Підключено</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="text" id="tmdbKeyInput" class="text-input" placeholder="Вставте ваш TMDB API Key (v3)..." style="font-family:monospace; font-size:13px;">
+        <div class="form-row-2">
+          <button type="button" class="primary-pill-btn" data-action="save-tmdb-key" style="border-radius:12px;">Зберегти ключ</button>
+          <button type="button" class="secondary-btn" data-action="test-tmdb-key">Перевірити ключ</button>
+        </div>
+        <div class="tmdb-status-text" id="tmdbStatusMsg">База TMDB активна: підтягує український опис, жанри, тривалість, режисера та акторів.</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">Резервна копія та збереження</div>
+      <div class="action-stack">
+        <button type="button" class="secondary-btn" data-action="export-json">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Експорт бази у файл (.json)</span>
+        </button>
+
+        <label class="secondary-btn" style="cursor: pointer;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Імпорт бази з файлу (.json)</span>
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+        </label>
+
+        <button type="button" class="secondary-btn" data-action="download-html">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+          <span>Завантажити додаток KinoSave.html</span>
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button type="button" data-action="clear-all" class="danger-text-btn">Очистити все</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FLOATING SELECTION ACTION BAR -->
+<div class="selection-action-bar" id="selectionActionBar">
+  <div class="selection-action-inner">
+    <button type="button" class="sel-btn-folder" data-action="bulk-move-folder">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>У папку</span>
+    </button>
+    <button type="button" class="sel-btn-delete" data-action="bulk-delete">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </svg>
+      <span>Видалити</span>
+    </button>
+  </div>
+</div>
+
+<!-- FULL-SCREEN DETAIL VIEW -->
+<div class="detail-screen" id="detailScreen">
+  <div class="detail-container">
+    <div class="detail-top-bar">
+      <button type="button" class="detail-nav-btn" data-action="close-detail" aria-label="Назад">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <button type="button" class="detail-nav-btn" id="detailMoreBtn" data-action="toggle-detail-menu" aria-label="Дії">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+        </svg>
+      </button>
+
+      <div class="detail-more-menu" id="detailMoreMenu">
+        <button type="button" class="detail-menu-item" data-action="detail-edit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Редагувати</span>
+        </button>
+        <button type="button" class="detail-menu-item" data-action="detail-toggle-status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="detailToggleStatusLabel">Позначити як Переглянуто</span>
+        </button>
+        <button type="button" class="detail-menu-item danger" data-action="detail-delete">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          <span>Видалити</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="detailContentArea"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-action="switch-tab" data-tab="collection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      <span>Колекція</span>
+    </button>
+
+    <button type="button" class="nav-item" data-action="switch-tab" data-tab="folders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>Папки</span>
+    </button>
+
+    <div class="fab-slot">
+      <button type="button" class="fab-add" data-action="open-add-modal" aria-label="Додати фільм">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M12 5v14"/><path d="M5 12h14"/>
+        </svg>
+      </button>
+    </div>
+
+    <button type="button" class="nav-item" data-action="switch-tab" data-tab="picker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>
+      </svg>
+      <span>Підбір</span>
+    </button>
+
+    <button type="button" class="nav-item" data-action="switch-tab" data-tab="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Профіль</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-backdrop" id="formModal" data-action="backdrop-close-form">
+  <div class="sheet-box">
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="formModalTitle">Додати до KinoSave</h2>
+      <button type="button" class="close-circle-btn" data-action="close-form-modal" aria-label="Закрити">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="sheet-body" id="movieForm">
+      <input type="hidden" id="editMovieId">
+
+      <!-- Live TMDB Auto Search -->
+      <div class="auto-search-box">
+        <label class="field-label" style="color:#D1D5DB;">Пошук у базі TMDB (постер, актори, режисер, сюжет)</label>
+        <div class="search-input-wrap">
+          <svg class="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input type="text" id="liveLookupInput" class="search-field" style="padding-right:12px;" placeholder="Введіть назву (напр. Дюна, Інтерстеллар, Месники)...">
+        </div>
+        <div id="liveLookupStatus" style="font-size:11px; color:var(--muted); margin-top:6px; display:none;"></div>
+        <div class="auto-results" id="liveLookupResults"></div>
+      </div>
+
+      <div>
+        <label class="field-label" for="inputTitle">Назва фільму або серіалу *</label>
+        <input type="text" id="inputTitle" class="text-input" required placeholder="Наприклад: Допоможіть">
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="field-label" for="inputYear">Рік виходу</label>
+          <input type="text" id="inputYear" class="text-input" placeholder="2026" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field-label" for="inputRating">Рейтинг (0–10)</label>
+          <input type="number" id="inputRating" class="text-input" step="0.1" min="0" max="10" placeholder="7.5" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="field-label" for="inputGenres">Жанри (через кому)</label>
+          <input type="text" id="inputGenres" class="text-input" placeholder="Жахи, Трилер">
+        </div>
+        <div>
+          <label class="field-label" for="inputRuntime">Тривалість</label>
+          <input type="text" id="inputRuntime" class="text-input" placeholder="113 хв">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="field-label" for="inputCountry">Країна</label>
+          <input type="text" id="inputCountry" class="text-input" placeholder="США">
+        </div>
+        <div>
+          <label class="field-label" for="inputDirector">Режисер</label>
+          <input type="text" id="inputDirector" class="text-input" placeholder="Сем Реймі">
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="inputActors">Актори (через кому)</label>
+        <input type="text" id="inputActors" class="text-input" placeholder="Рейчел Мак-Адамс, Ділан О'Браєн">
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="field-label" for="inputStatus">Статус</label>
+          <select id="inputStatus" class="text-input">
+            <option value="screens">Скріни (хочу подивитися)</option>
+            <option value="watched">Переглянуто</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="inputFolder">Папка</label>
+          <input type="text" id="inputFolder" class="text-input" list="foldersDatalist" placeholder="Оберіть або впишіть...">
+          <datalist id="foldersDatalist"></datalist>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Постер або скриншот з телефону</label>
+        <div class="upload-card">
+          <div class="preview-thumb" id="posterPreviewBox">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+            </svg>
+          </div>
+          <div class="upload-controls">
+            <label class="upload-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C84B31" stroke-width="2.2" stroke-linecap="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Обрати фото / скриншот</span>
+              <input type="file" id="posterFileInput" accept="image/*" style="display:none;">
+            </label>
+            <input type="url" id="inputPosterUrl" class="small-url-input" placeholder="Або посилання https://...">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="inputDesc">Сюжет або особиста нотатка</label>
+        <textarea id="inputDesc" class="text-input" placeholder="Короткий опис сюжету..."></textarea>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="secondary-btn" data-action="close-form-modal" style="flex:1; border-radius:999px;">Скасувати</button>
+        <button type="submit" class="primary-pill-btn" style="flex:2;">Зберегти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FOLDER PICKER MODAL -->
+<div class="modal-backdrop" id="folderPickModal" data-action="backdrop-close-folder-pick">
+  <div class="sheet-box">
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="folderPickTitle">Оберіть папку</h2>
+      <button type="button" class="close-circle-btn" data-action="close-folder-pick" aria-label="Закрити">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <form id="quickFolderCreateForm" style="display:flex; gap:8px;">
+        <input type="text" id="quickFolderInput" class="text-input" placeholder="Нова папка...">
+        <button type="submit" class="primary-pill-btn" style="border-radius:12px; padding:0 16px; flex-shrink:0;">+ Створити</button>
+      </form>
+      <div class="folder-pick-list" id="folderPickList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-backdrop" id="confirmModal">
+  <div class="confirm-box">
+    <h3 style="font-size:16px; font-weight:700;" id="confirmTitle">Підтвердження</h3>
+    <p style="font-size:13px; color:var(--muted); margin:8px 0 18px;" id="confirmText">Ви впевнені?</p>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="secondary-btn" data-action="confirm-cancel" style="border-radius:999px;">Скасувати</button>
+      <button type="button" class="primary-pill-btn" data-action="confirm-ok" style="flex:1;">Підтвердити</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Готово</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // 1. Safe Storage Wrapper with In-Memory Fallback
+  var memoryStore = {};
+  var storage = {
+    get: function (key) {
+      try {
+        var val = window.localStorage.getItem(key);
+        return val !== null ? val : (memoryStore[key] !== undefined ? memoryStore[key] : null);
+      } catch (e) {
+        return memoryStore[key] !== undefined ? memoryStore[key] : null;
+      }
+    },
+    set: function (key, val) {
+      memoryStore[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        // Fallback already stored in memoryStore
+      }
+    }
+  };
+
+  var DATA_KEY = 'kinosave_movies_clean_v1';
+  var FOLDERS_KEY = 'kinosave_folders_clean_v1';
+  var TMDB_KEY_STORAGE = 'kinosave_tmdb_key_clean_v1';
+  var DEFAULT_TMDB_KEY = 'a767851df0b02646e65305a7e58629a2';
+
+  function getTmdbKey() {
+    var saved = storage.get(TMDB_KEY_STORAGE);
+    if (saved !== null && saved.trim() !== '') {
+      return saved.trim();
+    }
+    return DEFAULT_TMDB_KEY;
+  }
+
+  // 2. Application State (Clean Empty Start)
+  var movies = [];
+  var customFolders = [];
+  var activeTab = 'collection';
+  var statusFilter = 'all';
+  var folderFilter = '';
+  var searchQuery = '';
+  var sortMode = 'newest';
+
+  var selectionMode = false;
+  var selectedIds = new Set();
+  var blockClickUntil = 0;
+
+  var activeDetailId = null;
+  var plotExpanded = false;
+  var folderTargetIds = [];
+
+  var uploadedBase64 = '';
+  var pickerMovieId = null;
+  var confirmCallback = null;
+
+  var lookupTimer = null;
+  var activeLookupSeq = 0;
+  var currentLookupCandidates = [];
+
+  function loadState() {
+    if (!storage.get(TMDB_KEY_STORAGE)) {
+      storage.set(TMDB_KEY_STORAGE, DEFAULT_TMDB_KEY);
+    }
+    var rawMovies = storage.get(DATA_KEY);
+    if (rawMovies) {
+      try {
+        var parsed = JSON.parse(rawMovies);
+        movies = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        movies = [];
+      }
+    } else {
+      movies = [];
+    }
+
+    var rawFolders = storage.get(FOLDERS_KEY);
+    if (rawFolders) {
+      try {
+        var parsedF = JSON.parse(rawFolders);
+        customFolders = Array.isArray(parsedF) ? parsedF : [];
+      } catch (e) {
+        customFolders = [];
+      }
+    } else {
+      customFolders = [];
+    }
+  }
+
+  function saveState() {
+    storage.set(DATA_KEY, JSON.stringify(movies));
+    storage.set(FOLDERS_KEY, JSON.stringify(customFolders));
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2300);
+  }
+
+  function openConfirm(title, text, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmText').textContent = text;
+    confirmCallback = onConfirm;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('open');
+    confirmCallback = null;
+  }
+
+  // 3. Selection Mode (In-place DOM updates without full re-render)
+  function syncSelectionDOM() {
+    var grid = document.getElementById('moviesGrid');
+    if (!grid) return;
+    grid.classList.toggle('selecting', selectionMode);
+    var cards = grid.querySelectorAll('.movie-card');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var id = card.getAttribute('data-id');
+      card.classList.toggle('selected', selectionMode && selectedIds.has(id));
+    }
+  }
+
+  function updateSelectionUI() {
+    var normalRow = document.getElementById('normalHeaderRow');
+    var selTopBar = document.getElementById('selectionTopBar');
+    var selActionBar = document.getElementById('selectionActionBar');
+    var selCountText = document.getElementById('selectionCountText');
+
+    if (selectionMode && activeTab === 'collection') {
+      normalRow.style.display = 'none';
+      selTopBar.classList.add('active');
+      selActionBar.classList.add('visible');
+      selCountText.textContent = 'Вибрано: ' + selectedIds.size;
+    } else {
+      normalRow.style.display = 'flex';
+      selTopBar.classList.remove('active');
+      selActionBar.classList.remove('visible');
+    }
+  }
+
+  function enterSelectionMode(initialId) {
+    selectionMode = true;
+    selectedIds.clear();
+    if (initialId) {
+      selectedIds.add(initialId);
+    }
+    if (navigator.vibrate) {
+      try { navigator.vibrate(35); } catch (e) {}
+    }
+    updateSelectionUI();
+    syncSelectionDOM();
+  }
+
+  function exitSelectionMode() {
+    selectionMode = false;
+    selectedIds.clear();
+    updateSelectionUI();
+    syncSelectionDOM();
+  }
+
+  function toggleSelectionId(id) {
+    if (selectedIds.has(id)) {
+      selectedIds.delete(id);
+    } else {
+      selectedIds.add(id);
+    }
+    if (selectedIds.size === 0) {
+      exitSelectionMode();
+      return;
+    }
+    updateSelectionUI();
+    syncSelectionDOM();
+  }
+
+  // 4. Filtering, Sorting & Rendering
+  function getFilteredMovies() {
+    var q = searchQuery.trim().toLowerCase();
+    var list = movies.filter(function (m) {
+      if (statusFilter !== 'all' && m.status !== statusFilter) return false;
+      if (folderFilter && (m.folder || '') !== folderFilter) return false;
+      if (q) {
+        var hay = (
+          (m.title || '') + ' ' +
+          (m.year || '') + ' ' +
+          (m.desc || '') + ' ' +
+          (m.folder || '') + ' ' +
+          (m.actors || '') + ' ' +
+          (m.director || '')
+        ).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      if (sortMode === 'year') return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0);
+      if (sortMode === 'rating') return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+      if (sortMode === 'title') return (a.title || '').localeCompare(b.title || '', 'uk');
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    return list;
+  }
+
+  function getAllFolders() {
+    var set = new Set(customFolders);
+    movies.forEach(function (m) {
+      if (m.folder && m.folder.trim()) set.add(m.folder.trim());
+    });
+    return Array.from(set);
+  }
+
+  function renderHeader() {
+    var titleEl = document.getElementById('headerTitle');
+    var countEl = document.getElementById('headerCount');
+    var controlsEl = document.getElementById('headerControls');
+    var pillsEl = document.getElementById('statusPills');
+
+    if (activeTab === 'collection') {
+      var filtered = getFilteredMovies();
+      titleEl.textContent = 'КОЛЕКЦІЯ';
+      countEl.textContent = '(' + filtered.length + ')';
+      countEl.style.display = 'inline';
+      controlsEl.style.display = 'flex';
+      pillsEl.style.display = 'grid';
+    } else {
+      controlsEl.style.display = 'none';
+      pillsEl.style.display = 'none';
+      document.getElementById('searchDrawer').classList.remove('open');
+      document.getElementById('sortMenu').classList.remove('open');
+
+      if (activeTab === 'folders') {
+        titleEl.textContent = 'ПАПКИ';
+        countEl.textContent = '(' + getAllFolders().length + ')';
+        countEl.style.display = 'inline';
+      } else if (activeTab === 'picker') {
+        titleEl.textContent = 'ПІДБІР';
+        countEl.style.display = 'none';
+      } else {
+        titleEl.textContent = 'ПРОФІЛЬ';
+        countEl.style.display = 'none';
+      }
+    }
+    updateSelectionUI();
+  }
+
+  function renderCollection() {
+    var grid = document.getElementById('moviesGrid');
+    var emptyBox = document.getElementById('emptyBox');
+    var banner = document.getElementById('folderBanner');
+    var bannerName = document.getElementById('folderBannerName');
+
+    if (folderFilter) {
+      banner.classList.add('visible');
+      bannerName.textContent = folderFilter;
+    } else {
+      banner.classList.remove('visible');
+    }
+
+    var items = getFilteredMovies();
+    renderHeader();
+    grid.classList.toggle('selecting', selectionMode);
+
+    if (items.length === 0) {
+      grid.innerHTML = '';
+      emptyBox.classList.add('visible');
+      return;
+    }
+
+    emptyBox.classList.remove('visible');
+    grid.innerHTML = items.map(function (m) {
+      var yearStr = escapeHtml(m.year || '—');
+      var ratingStr = (m.rating !== '' && m.rating !== null && m.rating !== undefined)
+        ? Number(m.rating).toFixed(1)
+        : '—';
+      var isSelected = selectedIds.has(m.id);
+
+      var posterHtml = m.poster
+        ? '<img src="' + escapeHtml(m.poster) + '" alt="' + escapeHtml(m.title) + '" loading="lazy">'
+        : '<div class="poster-fallback"><div class="poster-fallback-title">' + escapeHtml(m.title) + '</div></div>';
+
+      return (
+        '<article class="movie-card' + (isSelected ? ' selected' : '') + '" data-action="card-tap" data-id="' + escapeHtml(m.id) + '">' +
+          '<div class="poster-box">' +
+            '<div class="select-circle">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+                '<polyline points="20 6 9 17 4 12"/>' +
+              '</svg>' +
+            '</div>' +
+            posterHtml +
+          '</div>' +
+          '<h3 class="movie-title">' + escapeHtml(m.title) + '</h3>' +
+          '<div class="movie-meta">' +
+            '<span>' + yearStr + '</span>' +
+            '<span>|</span>' +
+            '<span class="star">★</span>' +
+            '<span>' + ratingStr + '</span>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function renderFolders() {
+    var grid = document.getElementById('foldersGrid');
+    var folders = getAllFolders();
+    renderHeader();
+
+    if (folders.length === 0) {
+      grid.innerHTML = '<div style="text-align:center; color:var(--muted); padding:36px 12px; font-size:13px;">Створіть першу папку, щоб зручно групувати фільми за настроєм чи жанром.</div>';
+      return;
+    }
+
+    grid.innerHTML = folders.map(function (name) {
+      var count = movies.filter(function (m) { return (m.folder || '') === name; }).length;
+      return (
+        '<div class="folder-card">' +
+          '<div class="folder-card-main" data-action="open-folder" data-folder="' + escapeHtml(name) + '">' +
+            '<div class="folder-badge">' +
+              '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div style="min-width:0;">' +
+              '<div class="folder-name">' + escapeHtml(name) + '</div>' +
+              '<div class="folder-sub">' + count + ' фільмів</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="folder-del-btn" data-action="delete-folder" data-folder="' + escapeHtml(name) + '" aria-label="Видалити папку">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+              '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function updatePickerSelectOptions() {
+    var sel = document.getElementById('pickerSourceSelect');
+    var prevVal = sel.value;
+    var folders = getAllFolders();
+    var html = '<option value="screens">Зі списку «Скріни»</option><option value="all">З усієї колекції</option>';
+    folders.forEach(function (f) {
+      html += '<option value="folder:' + escapeHtml(f) + '">Папка: ' + escapeHtml(f) + '</option>';
+    });
+    sel.innerHTML = html;
+    if (prevVal) sel.value = prevVal;
+    if (!sel.value) sel.value = 'screens';
+  }
+
+  function renderPicker(forceNew) {
+    updatePickerSelectOptions();
+    var stage = document.getElementById('pickerStage');
+    var source = document.getElementById('pickerSourceSelect').value;
+    var pool = [];
+
+    if (source === 'screens') {
+      pool = movies.filter(function (m) { return m.status === 'screens'; });
+    } else if (source.indexOf('folder:') === 0) {
+      var targetFolder = source.slice(7);
+      pool = movies.filter(function (m) { return (m.folder || '') === targetFolder; });
+    } else {
+      pool = movies.slice();
+    }
+
+    if (pool.length === 0) {
+      stage.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:24px 0;">У вибраному списку поки немає фільмів.</div>';
+      return;
+    }
+
+    var chosen = pool.find(function (m) { return m.id === pickerMovieId; });
+    if (!chosen || forceNew) {
+      if (pool.length > 1 && pickerMovieId) {
+        var others = pool.filter(function (m) { return m.id !== pickerMovieId; });
+        chosen = others[Math.floor(Math.random() * others.length)];
+      } else {
+        chosen = pool[Math.floor(Math.random() * pool.length)];
+      }
+      pickerMovieId = chosen.id;
+    }
+
+    var posterHtml = chosen.poster
+      ? '<img src="' + escapeHtml(chosen.poster) + '" alt="' + escapeHtml(chosen.title) + '">'
+      : '<div class="poster-fallback"><div class="poster-fallback-title">' + escapeHtml(chosen.title) + '</div></div>';
+
+    var ratingStr = (chosen.rating !== '' && chosen.rating !== null && chosen.rating !== undefined)
+      ? Number(chosen.rating).toFixed(1)
+      : '—';
+
+    stage.innerHTML =
+      '<div class="movie-card" data-action="open-detail" data-id="' + escapeHtml(chosen.id) + '" style="text-align:left;">' +
+        '<div class="poster-box">' + posterHtml + '</div>' +
+        '<div class="movie-title" style="text-align:center; font-size:16px; margin-top:12px;">' + escapeHtml(chosen.title) + '</div>' +
+        '<div class="movie-meta" style="justify-content:center; margin-top:4px;">' +
+          '<span>' + escapeHtml(chosen.year || '—') + '</span><span>|</span><span class="star">★</span><span>' + ratingStr + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderProfile() {
+    document.getElementById('statTotal').textContent = movies.length;
+    document.getElementById('statScreens').textContent = movies.filter(function (m) { return m.status === 'screens'; }).length;
+    document.getElementById('statWatched').textContent = movies.filter(function (m) { return m.status === 'watched'; }).length;
+
+    var currentKey = getTmdbKey();
+    document.getElementById('tmdbKeyInput').value = currentKey;
+    var badge = document.getElementById('tmdbBadge');
+    if (currentKey) {
+      badge.textContent = 'Підключено';
+      badge.style.background = 'rgba(52, 211, 153, 0.14)';
+      badge.style.color = 'var(--success)';
+    } else {
+      badge.textContent = 'Без ключа';
+      badge.style.background = 'rgba(239, 68, 68, 0.14)';
+      badge.style.color = 'var(--danger)';
+    }
+  }
+
+  function switchTab(tab) {
+    closeDetailScreen();
+    if (selectionMode) {
+      selectionMode = false;
+      selectedIds.clear();
+    }
+    activeTab = tab;
+
+    var navBtns = document.querySelectorAll('.nav-item');
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].classList.toggle('active', navBtns[i].getAttribute('data-tab') === tab);
+    }
+
+    var sections = document.querySelectorAll('.view-section');
+    for (var j = 0; j < sections.length; j++) {
+      sections[j].classList.remove('active');
+    }
+
+    if (tab === 'collection') {
+      document.getElementById('viewCollection').classList.add('active');
+      renderCollection();
+    } else if (tab === 'folders') {
+      document.getElementById('viewFolders').classList.add('active');
+      renderFolders();
+    } else if (tab === 'picker') {
+      document.getElementById('viewPicker').classList.add('active');
+      renderHeader();
+      renderPicker(false);
+    } else if (tab === 'profile') {
+      document.getElementById('viewProfile').classList.add('active');
+      renderHeader();
+      renderProfile();
+    }
+  }
+
+  // 5. Full-Screen Detail View
+  function openDetailScreen(id) {
+    var m = movies.find(function (item) { return item.id === id; });
+    if (!m) return;
+
+    activeDetailId = id;
+    plotExpanded = false;
+    document.getElementById('detailMoreMenu').classList.remove('open');
+
+    var isWatched = m.status === 'watched';
+    document.getElementById('detailToggleStatusLabel').textContent = isWatched
+      ? 'Повернути у «Скріни»'
+      : 'Позначити як «Переглянуто»';
+
+    var posterHtml = m.poster
+      ? '<img src="' + escapeHtml(m.poster) + '" alt="' + escapeHtml(m.title) + '">'
+      : '<div class="poster-fallback"><div class="poster-fallback-title">' + escapeHtml(m.title) + '</div></div>';
+
+    var ratingStr = (m.rating !== '' && m.rating !== null && m.rating !== undefined)
+      ? Number(m.rating).toFixed(1)
+      : '—';
+
+    var chips = [];
+    if (m.genres) {
+      m.genres.split(',').forEach(function (g) {
+        var trimmed = g.trim();
+        if (trimmed) chips.push(trimmed);
+      });
+    }
+    if (m.runtime && m.runtime.trim()) {
+      chips.push(m.runtime.trim());
+    }
+    if (chips.length === 0) {
+      chips.push(isWatched ? 'Переглянуто' : 'Скріни');
+    }
+
+    var chipsHtml = chips.map(function (c) {
+      return '<span class="detail-chip">' + escapeHtml(c) + '</span>';
+    }).join('');
+
+    var descText = m.desc && m.desc.trim() ? m.desc.trim() : 'Опис сюжету ще не додано.';
+    var isLongDesc = descText.length > 130;
+
+    var specsHtml = '';
+    if (m.country && m.country.trim()) {
+      specsHtml += '<div class="spec-line"><strong>Країна:</strong> <span>' + escapeHtml(m.country) + '</span></div>';
+    }
+    if (m.director && m.director.trim()) {
+      specsHtml += '<div class="spec-line"><strong>Режисер:</strong> <span>' + escapeHtml(m.director) + '</span></div>';
+    }
+    if (m.actors && m.actors.trim()) {
+      specsHtml += '<div class="spec-line"><strong>Актори:</strong> <span>' + escapeHtml(m.actors) + '</span></div>';
+    }
+
+    specsHtml +=
+      '<div class="spec-line">' +
+        '<div class="plot-text' + (isLongDesc ? '' : ' expanded') + '" id="detailPlotText">' +
+          '<strong>Сюжет:</strong> <span>' + escapeHtml(descText) + '</span>' +
+        '</div>' +
+        (isLongDesc ? '<button type="button" class="plot-toggle-btn" data-action="toggle-plot">Показати повністю</button>' : '') +
+      '</div>';
+
+    var folderBtnLabel = m.folder && m.folder.trim()
+      ? 'Папка: ' + m.folder.trim()
+      : 'Додати в папку';
+
+    document.getElementById('detailContentArea').innerHTML =
+      '<div class="detail-poster-wrap">' +
+        posterHtml +
+        '<div class="detail-poster-fade"></div>' +
+      '</div>' +
+      '<h2 class="detail-movie-title">' + escapeHtml(m.title) + '</h2>' +
+      '<div class="detail-year-rating">' +
+        '<span>' + escapeHtml(m.year || '—') + '</span>' +
+        '<span>|</span>' +
+        '<span>★</span>' +
+        '<span>' + ratingStr + '</span>' +
+      '</div>' +
+      '<div class="detail-chips-row">' + chipsHtml + '</div>' +
+      '<div class="detail-specs">' + specsHtml + '</div>' +
+      '<button type="button" class="detail-folder-cta" data-action="detail-open-folder">' + escapeHtml(folderBtnLabel) + '</button>';
+
+    var screen = document.getElementById('detailScreen');
+    screen.scrollTop = 0;
+    screen.classList.add('open');
+  }
+
+  function closeDetailScreen() {
+    document.getElementById('detailScreen').classList.remove('open');
+    document.getElementById('detailMoreMenu').classList.remove('open');
+    activeDetailId = null;
+  }
+
+  // 6. Folder Picker Modal
+  function openFolderPickModal(targetIds) {
+    folderTargetIds = Array.isArray(targetIds) ? targetIds : [];
+    if (folderTargetIds.length === 0) return;
+
+    document.getElementById('folderPickTitle').textContent = folderTargetIds.length > 1
+      ? 'Додати вибрані (' + folderTargetIds.length + ') у папку'
+      : 'Оберіть папку';
+
+    renderFolderPickList();
+    document.getElementById('folderPickModal').classList.add('open');
+  }
+
+  function closeFolderPickModal() {
+    document.getElementById('folderPickModal').classList.remove('open');
+    folderTargetIds = [];
+  }
+
+  function renderFolderPickList() {
+    var listEl = document.getElementById('folderPickList');
+    var folders = getAllFolders();
+    var singleMovie = folderTargetIds.length === 1
+      ? movies.find(function (m) { return m.id === folderTargetIds[0]; })
+      : null;
+
+    var html = folders.map(function (fname) {
+      var isCurrent = singleMovie && singleMovie.folder === fname;
+      return (
+        '<button type="button" class="folder-pick-item' + (isCurrent ? ' active' : '') + '" data-action="assign-folder" data-folder="' + escapeHtml(fname) + '">' +
+          '<span>' + escapeHtml(fname) + '</span>' +
+          (isCurrent ? '<span style="color:var(--accent); font-size:12px;">Обрано</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    if (singleMovie && singleMovie.folder) {
+      html +=
+        '<button type="button" class="folder-pick-item" data-action="assign-folder" data-folder="" style="color:var(--muted);">' +
+          '<span>Прибрати з папки</span>' +
+        '</button>';
+    }
+
+    if (!html) {
+      html = '<div style="text-align:center; color:var(--muted); font-size:13px; padding:16px 0;">Створіть папку вище, щоб додати туди фільм.</div>';
+    }
+
+    listEl.innerHTML = html;
+  }
+
+  function assignFolderToTargets(folderName) {
+    if (folderName && customFolders.indexOf(folderName) === -1) {
+      customFolders.push(folderName);
+    }
+    movies.forEach(function (m) {
+      if (folderTargetIds.indexOf(m.id) !== -1) {
+        m.folder = folderName;
+      }
+    });
+    saveState();
+
+    var wasDetailId = activeDetailId;
+    closeFolderPickModal();
+
+    if (selectionMode) {
+      exitSelectionMode();
+    } else {
+      renderCollection();
+    }
+
+    if (wasDetailId) {
+      openDetailScreen(wasDetailId);
+    }
+
+    showToast(folderName ? 'Додано в папку «' + folderName + '»' : 'Прибрано з папки');
+  }
+
+  // 7. Add / Edit Modal + Screenshot Compression
+  function updateFormPreview(src) {
+    var box = document.getElementById('posterPreviewBox');
+    if (src) {
+      box.innerHTML = '<img src="' + escapeHtml(src) + '" alt="Постер">';
+    } else {
+      box.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+    }
+  }
+
+  function openFormModal(movieToEdit) {
+    var form = document.getElementById('movieForm');
+    form.reset();
+    uploadedBase64 = '';
+    document.getElementById('liveLookupInput').value = '';
+    document.getElementById('liveLookupResults').classList.remove('open');
+    document.getElementById('liveLookupStatus').style.display = 'none';
+
+    var datalist = document.getElementById('foldersDatalist');
+    datalist.innerHTML = getAllFolders().map(function (f) {
+      return '<option value="' + escapeHtml(f) + '">';
+    }).join('');
+
+    if (movieToEdit) {
+      document.getElementById('formModalTitle').textContent = 'Редагувати фільм';
+      document.getElementById('editMovieId').value = movieToEdit.id;
+      document.getElementById('inputTitle').value = movieToEdit.title || '';
+      document.getElementById('inputYear').value = movieToEdit.year || '';
+      document.getElementById('inputRating').value = movieToEdit.rating !== '' ? movieToEdit.rating : '';
+      document.getElementById('inputGenres').value = movieToEdit.genres || '';
+      document.getElementById('inputRuntime').value = movieToEdit.runtime || '';
+      document.getElementById('inputCountry').value = movieToEdit.country || '';
+      document.getElementById('inputDirector').value = movieToEdit.director || '';
+      document.getElementById('inputActors').value = movieToEdit.actors || '';
+      document.getElementById('inputStatus').value = movieToEdit.status || 'screens';
+      document.getElementById('inputFolder').value = movieToEdit.folder || '';
+      document.getElementById('inputDesc').value = movieToEdit.desc || '';
+
+      if (movieToEdit.poster && movieToEdit.poster.indexOf('data:') === 0) {
+        uploadedBase64 = movieToEdit.poster;
+        document.getElementById('inputPosterUrl').value = '';
+        updateFormPreview(uploadedBase64);
+      } else {
+        document.getElementById('inputPosterUrl').value = movieToEdit.poster || '';
+        updateFormPreview(movieToEdit.poster || '');
+      }
+    } else {
+      document.getElementById('formModalTitle').textContent = 'Додати до KinoSave';
+      document.getElementById('editMovieId').value = '';
+      document.getElementById('inputStatus').value = statusFilter === 'watched' ? 'watched' : 'screens';
+      document.getElementById('inputFolder').value = folderFilter || '';
+      updateFormPreview('');
+    }
+
+    document.getElementById('formModal').classList.add('open');
+  }
+
+  function closeFormModal() {
+    document.getElementById('formModal').classList.remove('open');
+  }
+
+  function compressScreenshot(file, callback) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 480;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = function () {
+        callback(ev.target.result);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 8. TMDB API Live Search + Details Fetch
+  var COUNTRY_NAMES_UA = {
+    US: 'США', GB: 'Велика Британія', UA: 'Україна', FR: 'Франція',
+    DE: 'Німеччина', CA: 'Канада', JP: 'Японія', KR: 'Південна Корея',
+    ES: 'Іспанія', IT: 'Італія', AU: 'Австралія', PL: 'Польща'
+  };
+
+  function formatCountryName(code, fallbackName) {
+    if (code && COUNTRY_NAMES_UA[code]) return COUNTRY_NAMES_UA[code];
+    return fallbackName || code || '';
+  }
+
+  function parseTmdbResults(rawList) {
+    return (Array.isArray(rawList) ? rawList : [])
+      .filter(function (r) {
+        return (r.media_type === 'movie' || r.media_type === 'tv') && (r.title || r.name);
+      })
+      .slice(0, 10)
+      .map(function (r) {
+        var isTv = r.media_type === 'tv';
+        var dateStr = isTv ? r.first_air_date : r.release_date;
+        var titleUa = isTv ? (r.name || r.original_name) : (r.title || r.original_title);
+        var origTitle = isTv ? r.original_name : r.original_title;
+        return {
+          tmdbId: r.id,
+          mediaType: r.media_type,
+          title: titleUa,
+          origTitle: origTitle && origTitle !== titleUa ? origTitle : '',
+          year: dateStr ? dateStr.slice(0, 4) : '',
+          rating: (typeof r.vote_average === 'number' && r.vote_average > 0) ? r.vote_average.toFixed(1) : '',
+          type: isTv ? 'Серіал' : 'Фільм',
+          poster: r.poster_path ? ('https://image.tmdb.org/t/p/w500' + r.poster_path) : '',
+          thumb: r.poster_path ? ('https://image.tmdb.org/t/p/w185' + r.poster_path) : '',
+          desc: r.overview || ''
+        };
+      });
+  }
+
+  function fetchTmdbSearch(query, lang, apiKey) {
+    var url = 'https://api.themoviedb.org/3/search/multi?api_key=' +
+      encodeURIComponent(apiKey) +
+      '&language=' + encodeURIComponent(lang) +
+      '&include_adult=false&query=' + encodeURIComponent(query);
+
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fetchTmdbFullDetails(item) {
+    var apiKey = getTmdbKey();
+    if (!apiKey || !item.tmdbId) return Promise.resolve(null);
+
+    var endpoint = item.mediaType === 'tv' ? 'tv' : 'movie';
+    var baseUrl = 'https://api.themoviedb.org/3/' + endpoint + '/' + item.tmdbId +
+      '?api_key=' + encodeURIComponent(apiKey) + '&append_to_response=credits';
+
+    return fetch(baseUrl + '&language=uk-UA')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (uaData) {
+        if (!uaData) return null;
+        if (!uaData.overview || !uaData.overview.trim()) {
+          return fetch(baseUrl + '&language=en-US')
+            .then(function (rEn) { return rEn.ok ? rEn.json() : null; })
+            .then(function (enData) {
+              if (enData && enData.overview) {
+                uaData.overview = enData.overview;
+              }
+              return uaData;
+            })
+            .catch(function () { return uaData; });
+        }
+        return uaData;
+      })
+      .catch(function () { return null; });
+  }
+
+  function runLiveLookup(query) {
+    var q = query.trim();
+    var resBox = document.getElementById('liveLookupResults');
+    var statusEl = document.getElementById('liveLookupStatus');
+    var seq = ++activeLookupSeq;
+
+    if (q.length < 2) {
+      resBox.classList.remove('open');
+      statusEl.style.display = 'none';
+      return;
+    }
+
+    var apiKey = getTmdbKey();
+    if (!apiKey) {
+      resBox.classList.remove('open');
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Вкажіть TMDB API Key у вкладці «Профіль».';
+      return;
+    }
+
+    statusEl.style.display = 'block';
+    statusEl.textContent = 'Пошук у базі TMDB...';
+
+    fetchTmdbSearch(q, 'uk-UA', apiKey)
+      .then(function (dataUa) {
+        if (seq !== activeLookupSeq) return null;
+        var parsedUa = parseTmdbResults(dataUa.results);
+        if (parsedUa.length > 0) return parsedUa;
+        return fetchTmdbSearch(q, 'en-US', apiKey).then(function (dataEn) {
+          if (seq !== activeLookupSeq) return null;
+          return parseTmdbResults(dataEn.results);
+        });
+      })
+      .then(function (list) {
+        if (!list || seq !== activeLookupSeq) return;
+        currentLookupCandidates = list;
+
+        if (list.length === 0) {
+          resBox.classList.remove('open');
+          statusEl.textContent = 'Нічого не знайдено. Заповніть назву вручну нижче.';
+          return;
+        }
+
+        statusEl.style.display = 'none';
+        resBox.innerHTML = list.map(function (item, idx) {
+          var metaParts = [item.type];
+          if (item.year) metaParts.push(item.year);
+          if (item.rating) metaParts.push('★ ' + item.rating);
+          if (item.origTitle) metaParts.push(item.origTitle);
+
+          var thumbHtml = item.thumb
+            ? '<img class="auto-thumb" src="' + escapeHtml(item.thumb) + '" alt="">'
+            : '<div class="auto-thumb"></div>';
+
+          return (
+            '<button type="button" class="auto-item" data-action="pick-tmdb" data-index="' + idx + '">' +
+              thumbHtml +
+              '<div class="auto-info">' +
+                '<div class="auto-name">' + escapeHtml(item.title) + '</div>' +
+                '<div class="auto-sub">' + escapeHtml(metaParts.join(' • ')) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+        resBox.classList.add('open');
+      })
+      .catch(function (err) {
+        if (seq !== activeLookupSeq) return;
+        resBox.classList.remove('open');
+        statusEl.style.display = 'block';
+        statusEl.textContent = 'Помилка TMDB (' + (err && err.message ? err.message : 'немає мережі') + '). Перевірте ключ у Профілі.';
+      });
+  }
+
+  function applyTmdbCandidate(idx) {
+    var item = currentLookupCandidates[idx];
+    if (!item) return;
+
+    document.getElementById('inputTitle').value = item.title || '';
+    if (item.year) document.getElementById('inputYear').value = item.year;
+    if (item.rating !== '') document.getElementById('inputRating').value = item.rating;
+    if (item.desc) document.getElementById('inputDesc').value = item.desc;
+
+    if (item.poster) {
+      uploadedBase64 = '';
+      document.getElementById('inputPosterUrl').value = item.poster;
+      updateFormPreview(item.poster);
+    }
+
+    document.getElementById('liveLookupResults').classList.remove('open');
+    var statusEl = document.getElementById('liveLookupStatus');
+    statusEl.style.display = 'block';
+    statusEl.textContent = 'Завантажуємо режисера, акторів та жанри...';
+
+    fetchTmdbFullDetails(item).then(function (details) {
+      statusEl.style.display = 'none';
+      if (!details) {
+        showToast('Базові дані з TMDB підставлено');
+        return;
+      }
+
+      if (Array.isArray(details.genres) && details.genres.length > 0) {
+        document.getElementById('inputGenres').value = details.genres.map(function (g) { return g.name; }).slice(0, 3).join(', ');
+      }
+
+      if (item.mediaType === 'movie' && details.runtime) {
+        document.getElementById('inputRuntime').value = details.runtime + ' хв';
+      } else if (item.mediaType === 'tv' && details.number_of_seasons) {
+        document.getElementById('inputRuntime').value = details.number_of_seasons + ' сез.';
+      }
+
+      if (Array.isArray(details.production_countries) && details.production_countries.length > 0) {
+        var countries = details.production_countries.slice(0, 2).map(function (c) {
+          return formatCountryName(c.iso_3166_1, c.name);
+        });
+        document.getElementById('inputCountry').value = countries.join(', ');
+      } else if (Array.isArray(details.origin_country) && details.origin_country.length > 0) {
+        document.getElementById('inputCountry').value = details.origin_country.slice(0, 2).map(function (code) {
+          return formatCountryName(code, code);
+        }).join(', ');
+      }
+
+      if (details.credits && Array.isArray(details.credits.crew)) {
+        var directors = details.credits.crew.filter(function (p) { return p.job === 'Director'; }).map(function (p) { return p.name; });
+        if (directors.length > 0) {
+          document.getElementById('inputDirector').value = directors.slice(0, 2).join(', ');
+        } else if (Array.isArray(details.created_by) && details.created_by.length > 0) {
+          document.getElementById('inputDirector').value = details.created_by.map(function (p) { return p.name; }).slice(0, 2).join(', ');
+        }
+      }
+
+      if (details.credits && Array.isArray(details.credits.cast) && details.credits.cast.length > 0) {
+        document.getElementById('inputActors').value = details.credits.cast.slice(0, 4).map(function (a) { return a.name; }).join(', ');
+      }
+
+      if (details.overview && details.overview.trim()) {
+        document.getElementById('inputDesc').value = details.overview.trim();
+      }
+
+      showToast('Усі дані з TMDB заповнено!');
+    });
+  }
+
+  // 9. Touch Long Press Handling (450ms + blockClickUntil)
+  var pressTimer = null;
+  var pressStartX = 0;
+  var pressStartY = 0;
+  var pressedCard = null;
+
+  function cancelCardPress() {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    if (pressedCard) {
+      pressedCard.classList.remove('pressing');
+      pressedCard = null;
+    }
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length > 1) {
+      cancelCardPress();
+      return;
+    }
+    var card = e.target.closest('.movie-card[data-action="card-tap"]');
+    if (!card) return;
+
+    cancelCardPress();
+    pressedCard = card;
+    card.classList.add('pressing');
+    pressStartX = e.touches[0].clientX;
+    pressStartY = e.touches[0].clientY;
+
+    pressTimer = setTimeout(function () {
+      var id = card.getAttribute('data-id');
+      cancelCardPress();
+      blockClickUntil = Date.now() + 450;
+      if (!selectionMode) {
+        enterSelectionMode(id);
+      } else {
+        toggleSelectionId(id);
+      }
+    }, 450);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!pressTimer) return;
+    var touch = e.touches[0];
+    if (Math.abs(touch.clientX - pressStartX) > 10 || Math.abs(touch.clientY - pressStartY) > 10) {
+      cancelCardPress();
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function () {
+    cancelCardPress();
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', function () {
+    cancelCardPress();
+  }, { passive: true });
+
+  // Prevent native context menu on movie cards
+  document.addEventListener('contextmenu', function (e) {
+    var card = e.target.closest('.movie-card');
+    if (card) {
+      e.preventDefault();
+    }
+  });
+
+  // 10. Centralized Global Click Delegation via data-action
+  document.addEventListener('click', function (e) {
+    // Close dropdown menus when clicking outside
+    var sortMenu = document.getElementById('sortMenu');
+    if (sortMenu && sortMenu.classList.contains('open') && !e.target.closest('.sort-wrap')) {
+      sortMenu.classList.remove('open');
+    }
+
+    var detailMoreMenu = document.getElementById('detailMoreMenu');
+    var detailMoreBtn = document.getElementById('detailMoreBtn');
+    if (detailMoreMenu && detailMoreMenu.classList.contains('open') && !detailMoreMenu.contains(e.target) && !detailMoreBtn.contains(e.target)) {
+      detailMoreMenu.classList.remove('open');
+    }
+
+    var actionEl = e.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    var action = actionEl.getAttribute('data-action');
+
+    // Backdrop close checks
+    if (action === 'backdrop-close-form') {
+      if (e.target.id === 'formModal') closeFormModal();
+      return;
+    }
+    if (action === 'backdrop-close-folder-pick') {
+      if (e.target.id === 'folderPickModal') closeFolderPickModal();
+      return;
+    }
+
+    // Card tap (handles blockClickUntil after Long Press)
+    if (action === 'card-tap') {
+      if (Date.now() < blockClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      var cardId = actionEl.getAttribute('data-id');
+      if (selectionMode) {
+        toggleSelectionId(cardId);
+      } else {
+        openDetailScreen(cardId);
+      }
+      return;
+    }
+
+    if (action === 'open-detail') {
+      openDetailScreen(actionEl.getAttribute('data-id'));
+      return;
+    }
+
+    if (action === 'switch-tab') {
+      switchTab(actionEl.getAttribute('data-tab'));
+      return;
+    }
+
+    if (action === 'toggle-select-mode') {
+      if (movies.length === 0) {
+        showToast('Колекція порожня');
+        return;
+      }
+      if (selectionMode) {
+        exitSelectionMode();
+      } else {
+        selectionMode = true;
+        selectedIds.clear();
+        updateSelectionUI();
+        syncSelectionDOM();
+      }
+      return;
+    }
+
+    if (action === 'cancel-selection') {
+      exitSelectionMode();
+      return;
+    }
+
+    if (action === 'bulk-move-folder') {
+      if (selectedIds.size > 0) {
+        openFolderPickModal(Array.from(selectedIds));
+      }
+      return;
+    }
+
+    if (action === 'bulk-delete') {
+      var delCount = selectedIds.size;
+      if (delCount === 0) return;
+      openConfirm(
+        'Видалити вибрані (' + delCount + ')?',
+        'Вибрані фільми та скриншоти буде видалено з колекції.',
+        function () {
+          movies = movies.filter(function (m) { return !selectedIds.has(m.id); });
+          saveState();
+          exitSelectionMode();
+          showToast('Видалено (' + delCount + ')');
+        }
+      );
+      return;
+    }
+
+    if (action === 'toggle-sort-menu') {
+      sortMenu.classList.toggle('open');
+      return;
+    }
+
+    if (action === 'set-sort') {
+      sortMode = actionEl.getAttribute('data-sort');
+      var sortItems = document.querySelectorAll('.sort-item');
+      for (var i = 0; i < sortItems.length; i++) {
+        sortItems[i].classList.toggle('active', sortItems[i] === actionEl);
+      }
+      sortMenu.classList.remove('open');
+      renderCollection();
+      return;
+    }
+
+    if (action === 'toggle-search') {
+      var drawer = document.getElementById('searchDrawer');
+      var btn = document.getElementById('searchToggleBtn');
+      var input = document.getElementById('collectionSearchInput');
+      var isOpen = drawer.classList.toggle('open');
+      btn.classList.toggle('active', isOpen);
+      if (isOpen) {
+        input.focus();
+      } else {
+        searchQuery = '';
+        input.value = '';
+        renderCollection();
+      }
+      return;
+    }
+
+    if (action === 'close-search') {
+      searchQuery = '';
+      document.getElementById('collectionSearchInput').value = '';
+      document.getElementById('searchDrawer').classList.remove('open');
+      document.getElementById('searchToggleBtn').classList.remove('active');
+      renderCollection();
+      return;
+    }
+
+    if (action === 'set-filter') {
+      statusFilter = actionEl.getAttribute('data-filter');
+      var pills = document.querySelectorAll('#statusPills .pill-btn');
+      for (var j = 0; j < pills.length; j++) {
+        pills[j].classList.toggle('active', pills[j] === actionEl);
+      }
+      renderCollection();
+      return;
+    }
+
+    if (action === 'clear-folder-filter') {
+      folderFilter = '';
+      renderCollection();
+      return;
+    }
+
+    if (action === 'open-add-modal') {
+      openFormModal(null);
+      return;
+    }
+
+    if (action === 'close-form-modal') {
+      closeFormModal();
+      return;
+    }
+
+    if (action === 'pick-tmdb') {
+      applyTmdbCandidate(parseInt(actionEl.getAttribute('data-index'), 10));
+      return;
+    }
+
+    if (action === 'close-detail') {
+      closeDetailScreen();
+      return;
+    }
+
+    if (action === 'toggle-detail-menu') {
+      detailMoreMenu.classList.toggle('open');
+      return;
+    }
+
+    if (action === 'detail-edit') {
+      detailMoreMenu.classList.remove('open');
+      var mEdit = movies.find(function (item) { return item.id === activeDetailId; });
+      if (mEdit) openFormModal(mEdit);
+      return;
+    }
+
+    if (action === 'detail-toggle-status') {
+      detailMoreMenu.classList.remove('open');
+      var mToggle = movies.find(function (item) { return item.id === activeDetailId; });
+      if (!mToggle) return;
+      mToggle.status = mToggle.status === 'watched' ? 'screens' : 'watched';
+      saveState();
+      renderCollection();
+      openDetailScreen(mToggle.id);
+      showToast(mToggle.status === 'watched' ? 'Позначено як Переглянуто' : 'Повернуто у Скріни');
+      return;
+    }
+
+    if (action === 'detail-delete') {
+      detailMoreMenu.classList.remove('open');
+      var targetDelId = activeDetailId;
+      if (!targetDelId) return;
+      openConfirm('Видалити фільм?', 'Цю картку буде видалено з вашої колекції.', function () {
+        movies = movies.filter(function (item) { return item.id !== targetDelId; });
+        saveState();
+        closeDetailScreen();
+        renderCollection();
+        showToast('Фільм видалено');
+      });
+      return;
+    }
+
+    if (action === 'toggle-plot') {
+      var plotEl = document.getElementById('detailPlotText');
+      plotExpanded = !plotExpanded;
+      plotEl.classList.toggle('expanded', plotExpanded);
+      actionEl.textContent = plotExpanded ? 'Згорнути' : 'Показати повністю';
+      return;
+    }
+
+    if (action === 'detail-open-folder') {
+      if (activeDetailId) {
+        openFolderPickModal([activeDetailId]);
+      }
+      return;
+    }
+
+    if (action === 'close-folder-pick') {
+      closeFolderPickModal();
+      return;
+    }
+
+    if (action === 'assign-folder') {
+      assignFolderToTargets(actionEl.getAttribute('data-folder'));
+      return;
+    }
+
+    if (action === 'open-folder') {
+      folderFilter = actionEl.getAttribute('data-folder');
+      switchTab('collection');
+      return;
+    }
+
+    if (action === 'delete-folder') {
+      var fname = actionEl.getAttribute('data-folder');
+      openConfirm('Видалити папку «' + fname + '»?', 'Фільми залишаться у загальній колекції.', function () {
+        customFolders = customFolders.filter(function (f) { return f !== fname; });
+        movies.forEach(function (m) {
+          if (m.folder === fname) m.folder = '';
+        });
+        if (folderFilter === fname) folderFilter = '';
+        saveState();
+        renderFolders();
+        showToast('Папку видалено');
+      });
+      return;
+    }
+
+    if (action === 'spin-picker') {
+      renderPicker(true);
+      return;
+    }
+
+    if (action === 'save-tmdb-key') {
+      var newKey = document.getElementById('tmdbKeyInput').value.trim();
+      storage.set(TMDB_KEY_STORAGE, newKey);
+      renderProfile();
+      showToast(newKey ? 'Ключ TMDB збережено' : 'Ключ очищено');
+      return;
+    }
+
+    if (action === 'test-tmdb-key') {
+      var keyToTest = document.getElementById('tmdbKeyInput').value.trim() || getTmdbKey();
+      var statusMsg = document.getElementById('tmdbStatusMsg');
+      statusMsg.style.color = 'var(--muted)';
+      statusMsg.textContent = 'Перевіряємо з’єднання з TMDB...';
+
+      fetch('https://api.themoviedb.org/3/configuration?api_key=' + encodeURIComponent(keyToTest))
+        .then(function (r) {
+          if (!r.ok) throw new Error('Код ' + r.status);
+          return r.json();
+        })
+        .then(function () {
+          storage.set(TMDB_KEY_STORAGE, keyToTest);
+          renderProfile();
+          statusMsg.style.color = 'var(--success)';
+          statusMsg.textContent = 'Успішно! Ключ TMDB дійсний, пошук працює.';
+          showToast('TMDB підключено!');
+        })
+        .catch(function (err) {
+          statusMsg.style.color = 'var(--danger)';
+          statusMsg.textContent = 'Помилка перевірки: ' + (err && err.message ? err.message : 'невірний ключ або немає мережі');
+        });
+      return;
+    }
+
+    if (action === 'export-json') {
+      var payload = JSON.stringify({ movies: movies, folders: customFolders }, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'kinosave-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервну копію збережено');
+      return;
+    }
+
+    if (action === 'download-html') {
+      var htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      var htmlBlob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      var htmlUrl = URL.createObjectURL(htmlBlob);
+      var link = document.createElement('a');
+      link.href = htmlUrl;
+      link.download = 'KinoSave.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(htmlUrl);
+      showToast('Файл KinoSave.html завантажено');
+      return;
+    }
+
+    if (action === 'clear-all') {
+      openConfirm('Очистити всю колекцію?', 'Усі збережені фільми та скриншоти буде видалено.', function () {
+        movies = [];
+        saveState();
+        renderProfile();
+        showToast('Колекцію очищено');
+      });
+      return;
+    }
+
+    if (action === 'confirm-cancel') {
+      closeConfirm();
+      return;
+    }
+
+    if (action === 'confirm-ok') {
+      var cb = confirmCallback;
+      closeConfirm();
+      if (typeof cb === 'function') cb();
+      return;
+    }
+  });
+
+  // 11. Input & Form Submit Listeners
+  document.getElementById('collectionSearchInput').addEventListener('input', function (e) {
+    searchQuery = e.target.value;
+    renderCollection();
+  });
+
+  document.getElementById('liveLookupInput').addEventListener('input', function (e) {
+    clearTimeout(lookupTimer);
+    var val = e.target.value;
+    lookupTimer = setTimeout(function () {
+      runLiveLookup(val);
+    }, 350);
+  });
+
+  document.getElementById('posterFileInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressScreenshot(file, function (base64) {
+      uploadedBase64 = base64;
+      document.getElementById('inputPosterUrl').value = '';
+      updateFormPreview(base64);
+      showToast('Скриншот завантажено');
+    });
+  });
+
+  document.getElementById('inputPosterUrl').addEventListener('input', function (e) {
+    var url = e.target.value.trim();
+    if (url) {
+      uploadedBase64 = '';
+      updateFormPreview(url);
+    } else if (!uploadedBase64) {
+      updateFormPreview('');
+    }
+  });
+
+  document.getElementById('movieForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = document.getElementById('inputTitle').value.trim();
+    if (!title) return;
+
+    var editId = document.getElementById('editMovieId').value;
+    var year = document.getElementById('inputYear').value.trim();
+    var rawRating = document.getElementById('inputRating').value.trim();
+    var rating = rawRating !== '' ? parseFloat(rawRating) : '';
+    var genres = document.getElementById('inputGenres').value.trim();
+    var runtime = document.getElementById('inputRuntime').value.trim();
+    var country = document.getElementById('inputCountry').value.trim();
+    var director = document.getElementById('inputDirector').value.trim();
+    var actors = document.getElementById('inputActors').value.trim();
+    var status = document.getElementById('inputStatus').value;
+    var folder = document.getElementById('inputFolder').value.trim();
+    var urlVal = document.getElementById('inputPosterUrl').value.trim();
+    var poster = uploadedBase64 || urlVal || '';
+    var desc = document.getElementById('inputDesc').value.trim();
+
+    if (folder && customFolders.indexOf(folder) === -1) {
+      customFolders.push(folder);
+    }
+
+    if (editId) {
+      var idx = movies.findIndex(function (m) { return m.id === editId; });
+      if (idx !== -1) {
+        movies[idx] = Object.assign({}, movies[idx], {
+          title: title,
+          year: year,
+          rating: rating,
+          genres: genres,
+          runtime: runtime,
+          country: country,
+          director: director,
+          actors: actors,
+          status: status,
+          folder: folder,
+          poster: poster,
+          desc: desc
+        });
+      }
+      saveState();
+      closeFormModal();
+      renderCollection();
+      if (activeDetailId === editId) openDetailScreen(editId);
+      showToast('Зміни збережено');
+    } else {
+      movies.unshift({
+        id: 'm_' + Date.now(),
+        title: title,
+        year: year,
+        rating: rating,
+        genres: genres,
+        runtime: runtime,
+        country: country,
+        director: director,
+        actors: actors,
+        status: status,
+        folder: folder,
+        poster: poster,
+        desc: desc,
+        createdAt: Date.now()
+      });
+      saveState();
+      closeFormModal();
+      if (activeTab === 'collection') renderCollection();
+      else if (activeTab === 'folders') renderFolders();
+      else if (activeTab === 'picker') renderPicker(false);
+      else renderProfile();
+      showToast('Додано до колекції');
+    }
+  });
+
+  document.getElementById('createFolderForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('newFolderInput');
+    var name = input.value.trim();
+    if (!name) return;
+    if (getAllFolders().indexOf(name) === -1) {
+      customFolders.push(name);
+      saveState();
+    }
+    input.value = '';
+    renderFolders();
+    showToast('Папку створено');
+  });
+
+  document.getElementById('quickFolderCreateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('quickFolderInput');
+    var name = input.value.trim();
+    if (!name) return;
+    if (customFolders.indexOf(name) === -1) {
+      customFolders.push(name);
+    }
+    input.value = '';
+    assignFolderToTargets(name);
+  });
+
+  document.getElementById('pickerSourceSelect').addEventListener('change', function () {
+    renderPicker(true);
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        if (Array.isArray(parsed.movies)) {
+          movies = parsed.movies;
+          if (Array.isArray(parsed.folders)) customFolders = parsed.folders;
+          saveState();
+          renderProfile();
+          showToast('Імпортовано ' + movies.length + ' записів');
+        } else {
+          showToast('Невірний формат файлу');
+        }
+      } catch (err) {
+        showToast('Помилка читання файлу');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Boot Application
+  loadState();
+  renderCollection();
+})();
+</script>
+</body>
+</html>
